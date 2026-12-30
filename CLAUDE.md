@@ -148,7 +148,7 @@ En plus du patch, il faut `"language_servers": ["emmet-language-server", "..."]`
 |---|---|---|
 | Boucles | `@keyword` | `<BOUCLE_`, nom, `(`, `)`, `>`, `</BOUCLE_`, `<B_`, `</B_`, `<//B_`, `{`/`}` critères |
 | Type de boucle | `@type` | `ARTICLES`, `RUBRIQUES`, etc. |
-| Critères (valeur) | `@attribute` | contenu de `{...}` dans les boucles |
+| Critères (valeur) | `@attribute` | texte littéral de `{...}` dans les boucles |
 | Balises | `@variable` | `#`, `(#`, nom, `)`, `[`, `]`, `{`/`}` des params |
 | Params balise (contenu) | `@attribute` | `toto.jpg` dans `{toto.jpg}` |
 | Filtres | `@function.method` | nom du filtre, `{`/`}` des params filtre |
@@ -156,7 +156,7 @@ En plus du patch, il faut `"language_servers": ["emmet-language-server", "..."]`
 | Params filtre (contenu) | `@attribute` | `20` dans `{20}` |
 | Pipe | `@punctuation.delimiter` | `\|` |
 | Include | `@keyword.import` | `<INCLURE`, `/>`, `>`, `{`/`}` |
-| Include params | `@string.special` | contenu des `{...}` |
+| Include params | `@string.special` | texte littéral des `{...}` |
 | Multi | `@keyword` | `<multi>`, `</multi>` |
 | Code langue | `@constant` | `[fr]`, `{en}` |
 | Texte multi | `@string` | texte entre codes langue |
@@ -167,6 +167,8 @@ En plus du patch, il faut `"language_servers": ["emmet-language-server", "..."]`
 ### Principe clé : accolades de paramètres
 
 Les `{`/`}` qui entourent les paramètres d'une balise sont colorés avec la **même couleur que la balise** (`@variable`), pas avec la couleur du contenu. Seul le contenu à l'intérieur est en `@attribute`. Cela reflète le fait que les accolades font syntaxiquement partie de la balise.
+
+Dans les accolades, seul le texte littéral (`param_text`) prend la couleur du contenu : les balises, filtres et traductions imbriqués gardent leurs propres couleurs à toute profondeur.
 
 Pour les filtres, les `{`/`}` sont en `@function.method` (couleur du filtre), le contenu en `@attribute`.
 

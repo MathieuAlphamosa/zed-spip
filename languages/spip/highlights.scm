@@ -3,6 +3,14 @@
 ; Never capture entire compound nodes like (loop_open) @keyword
 ; as this causes infinite memory consumption in Zed.
 
+; ── Param text ──
+; Literal text inside { }. Balises, filters and translations nested in params
+; are real nodes and keep their own colors, at any depth.
+; Must stay first: more specific captures below override it.
+(param_text) @attribute
+(param_group "{" @attribute)
+(param_group "}" @attribute)
+
 ; ── Comments ──
 (comment) @comment
 "[(#REM)" @comment
@@ -14,6 +22,16 @@
 "<B_" @keyword
 "</B_" @keyword
 "<//B_" @keyword
+; Parties toujours affichées <BB_x> et boucles numérotées <BOUCLE0>
+"<BB_" @keyword
+"</BB_" @keyword
+"<BOUCLE" @keyword
+"</BOUCLE" @keyword
+"<B" @keyword
+"</B" @keyword
+"<BB" @keyword
+"</BB" @keyword
+"<//B" @keyword
 
 (loop_open name: (loop_name) @keyword)
 (loop_close name: (loop_name) @keyword)
@@ -23,6 +41,7 @@
 
 ; Loop closing tokens
 (loop_open ">" @keyword)
+(loop_open "?" @keyword)
 (loop_close ">" @keyword)
 (loop_conditional_open ">" @keyword)
 (loop_conditional_close ">" @keyword)
@@ -36,15 +55,15 @@
 ; ── Criteria ──
 (criteria "{" @keyword)
 (criteria "}" @keyword)
-(criteria value: (criteria_value) @attribute)
 
 ; ── Include ──
 "<INCLURE" @keyword.import
-"/>" @keyword.import
+(include_tag "/>" @keyword.import)
+(loop_open "/>" @keyword)
 (include_tag ">" @keyword.import)
 (include_param_block "{" @keyword.import)
 (include_param_block "}" @keyword.import)
-(include_param_block params: (include_params) @string.special)
+(include_params (param_text) @string.special)
 
 ; ── Multilingual ──
 "<multi>" @keyword
@@ -56,7 +75,10 @@
 ; ── Translations ──
 "<:" @keyword
 ":>" @keyword
-(translation) @string.special.symbol
+":/>" @keyword
+(translation name: (translation_name) @string.special.symbol)
+(translation_params "{" @keyword)
+(translation_params "}" @keyword)
 
 ; ── Balises (Tags) ──
 ; #, (#, balise_name, namespace, ), [, ] all share @variable color
@@ -67,18 +89,17 @@
 (balise namespace: (balise_namespace) @variable)
 (balise_shorthand namespace: (balise_namespace) @variable)
 (balise ")" @variable)
+(balise_star) @variable
 
 ; ── Balise parameters ──
-; {, } are @variable (part of the balise), content is @attribute
+; {, } are @variable (part of the balise), literal content is @attribute
 (balise_params "{" @variable)
 (balise_params "}" @variable)
-(balise_params value: (param_content) @attribute)
 
 ; ── Shorthand balise parameters ──
-; {, } are @variable (part of the balise), content is @attribute
+; {, } are @variable (part of the balise), literal content is @attribute
 (shorthand_lbrace) @variable
 (shorthand_params "}" @variable)
-(shorthand_params value: (param_content) @attribute)
 
 ; ── Filters ──
 "|" @punctuation.delimiter
@@ -88,10 +109,9 @@
 ((filter name: (filter_name) @function.builtin)
   (#match? @function.builtin "^(oui|non)$"))
 
-; Filter params: {, } use filter color, content uses @attribute
+; Filter params: {, } use filter color, literal content uses @attribute
 (filter_params "{" @function.method)
 (filter_params "}" @function.method)
-(filter_params value: (param_content) @attribute)
 
 ; ── Conditional brackets ──
 ; [ and ] around balises share the variable color
